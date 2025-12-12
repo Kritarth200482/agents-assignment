@@ -15,11 +15,14 @@ load_dotenv()
 
 server = AgentServer()
 
+words_to_ignore = ["yeah", "ok", "hmm", "right", "uh-huh"]
+words_to_stop_at = ["no","No","wait","stop","Stop","Wait"]
+
 
 @server.rtc_session()
 async def entrypoint(ctx: JobContext):
     session = AgentSession(llm=openai.realtime.RealtimeModel())
-    await session.start(Agent(instructions="You are a helpful assistant"), room=ctx.room)
+    await session.start(Agent(instructions="You are a helpful assistant which carries out the task given by the user. If you are reading or reciting something and while between reciting or reading the user speaks something first use the STT (Speech To Text) conversion to convert what user said then analyse the textual words, if any of the words spoken by the user are in the list 'words_to_stop_at' then immediately stop your speech or recitation.If any of the words spoken by the user are not in the list 'words_to_stop_at' and the spoken words are from the list 'words_to_ignore' then continue your speech and recitation from where it ended "), room=ctx.room)
 
     logger.info(f"connected to the room {ctx.room.name}")
 
